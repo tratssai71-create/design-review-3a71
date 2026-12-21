@@ -1,0 +1,111 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>デザイン確認用</title>
+<style>*{box-sizing:border-box}body{margin:0;display:grid;place-items:center;min-height:100vh;min-height:100svh;color:#214a44;background:#fef9f2;font:16px system-ui,sans-serif}body:before{content:"";position:fixed;bottom:0;width:100%;height:15vh;background:#c8ebf8;border-radius:60% 80% 0 0/45% 60% 0 0;z-index:-1}form{width:min(84%,330px);padding-bottom:5vh}h1{font-size:23px;text-align:center;letter-spacing:.1em;margin:0 0 36px}h1:before{content:"";display:block;width:10px;height:10px;border-radius:50%;background:#ffce32;box-shadow:-22px 3px #54bde5,22px 3px #ed91a9;margin:0 auto 20px}input,button{display:block;width:100%;border-radius:12px;padding:15px;font:inherit}input{background:white;border:1px solid #8eb6b6;margin:9px 0 16px}button{border:0;background:#ffe272;font-weight:bold;color:inherit;cursor:pointer}label,p{font-size:14px}p{color:#a02a45;min-height:22px}.remember{display:flex;align-items:center;gap:8px;margin:0 0 20px;cursor:pointer}.remember input{width:18px;height:18px;margin:0;accent-color:#217b76}button:disabled{opacity:.7}#pick{width:min(88%,430px);padding:36px 0}#pick a{display:flex;align-items:center;gap:14px;background:white;border-radius:18px;padding:19px 16px;margin:15px 0;text-decoration:none;color:#214a44;box-shadow:0 4px 18px #5448200a}#pick a:after{content:'›';margin-left:auto;font-size:23px}#pick b{padding:8px 12px;border-radius:12px;background:#ffef9f;white-space:nowrap}#pick a:nth-of-type(2) b{background:#d8effa}#pick a:nth-of-type(3) b{background:#ffded7}#pick small{font-size:14px}#pick button{background:none;text-decoration:underline;font-size:13px}#pick a:hover{background:#fff9dc}</style></head>
+<body><form><h1>デザイン確認用</h1><label>パスワード<input type="password" required autocomplete="current-password" autocapitalize="off" spellcheck="false" maxlength="100"></label><label class="remember"><input type="checkbox">この端末で30日間ログインを保持</label><button>プレビューを見る</button><p role="alert"></p><small>チェックなしの場合は2時間でログアウトします。</small></form>
+<main hidden id="pick"><h1>デザインを選択</h1>
+<a href="/design-review-3a71/show/p1/index.html"><b>提案1</b><small>イラストを中心にした案</small></a>
+<a href="/design-review-3a71/show/p2/index.html"><b>提案2</b><small>写真を中心にした案</small></a>
+<a href="/design-review-3a71/show/p3/index.html"><b>提案3</b><small>最新版　提案1のデザインと<br>提案2の構成を合わせた案</small></a>
+<button id="exit">ログアウト</button></main>
+<script>(async()=>{
+ const form=document.querySelector('form'),input=form.querySelector('input'),remember=form.querySelector('[type=checkbox]'),btn=form.querySelector('button'),msg=form.querySelector('p')
+ const base='/design-review-3a71';let bundle,db
+ function record(action,value){
+  return new Promise((ok,fail)=>{
+   const tx=db.transaction('keys',action==='get'?'readonly':'readwrite'),store=tx.objectStore('keys')
+   const req=action==='put'?store.put(value,'current'):store[action]('current')
+   tx.oncomplete=()=>ok(req.result);tx.onabort=()=>fail(tx.error)
+  })
+ }
+ async function read(){
+  if(bundle)return
+  const r=await timeout(fetch('/design-review-3a71/preview.bin',{cache:'no-store'}),15000)
+  if(!r.ok)throw Error()
+  bundle=new Uint8Array(await r.arrayBuffer())
+ }
+ const pick=document.querySelector('#pick'),notice=document.createElement('p')
+ notice.setAttribute('role','status');notice.style.cssText='color:#15556a;text-align:center;line-height:1.6'
+ pick.insertBefore(notice,document.querySelector('#exit'))
+ const timeout=(task,ms)=>Promise.race([task,new Promise((_,reject)=>setTimeout(()=>reject(Error('timeout')),ms))])
+ async function unlock(key,save){
+  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bundle.slice(16,28)},key,bundle.slice(28))
+  const files=JSON.parse(new TextDecoder().decode(plain))
+  if(!files['/view/p3/index.html'])throw Error()
+  if(save!==null&&db)await record('put',{key,expires:Date.now()+(save?30*86400000:7200000)}).catch(()=>{})
+  input.value='';form.hidden=true;pick.hidden=false
+  let working=false
+  document.querySelector('#exit').onclick=async()=>{if(db)await record('delete');location.replace('/design-review-3a71/')}
+  async function openPage(path){
+   if(working)return
+   path=path.replace(/\/$/,"/index.html").replace(/\/([\w-]+)$/,"/$1.html")
+   const match=/^\/show\/p([123])\/([\w-]+\.html)$/.exec(path)
+   if(!match)return
+   const prefix='/view/p'+match[1]+'/', page=match[2]
+   if(!Object.hasOwn(files,prefix+page))return
+   working=true
+   const label='提案'+match[1]+'を読み込んでいます'
+   notice.textContent=label+'…'
+   pick.setAttribute('aria-busy','true')
+   try{
+    const decoder=new TextDecoder(),links=new Map(),types={css:'text/css',js:'text/javascript',svg:'image/svg+xml',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',ttf:'font/ttf',woff2:'font/woff2'}
+    async function load(name){
+     for(let i=0;i<2;i++)try{
+      const res=await timeout(fetch('/design-review-3a71/'+files[prefix+name],{cache:'force-cache'}),18000)
+      if(!res.ok)throw Error()
+      const bytes=new Uint8Array(await timeout(res.arrayBuffer(),23000))
+      return await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(16,28)},key,bytes.slice(28))
+     }catch(e){if(i)throw e}
+    }
+    let html=decoder.decode(await load(page)).replaceAll('href="/"','href="'+base+'/"')
+    const keyOf=s=>s.split('?')[0].normalize('NFC')
+    const refs=Array.from(html.matchAll(/(?:src|srcset|href)=["']([^"']{1,180})["']/gi),m=>keyOf(m[1]))
+    const needed=new Set(refs.filter(n=>Object.hasOwn(files,prefix+n)&&!n.endsWith('.html')))
+    const css=new Map()
+    const cssURL=/url\(\s*["']?([^"'()\s]{1,160})["']?\s*\)/gi
+    async function style(n){
+     if(css.has(n))return
+     css.set(n,'')
+     const s=decoder.decode(await load(n));css.set(n,s)
+     for(const m of s.matchAll(cssURL)){
+      const k=keyOf(m[1]);if(!Object.hasOwn(files,prefix+k))continue
+      needed.add(k);if(k.endsWith('.css'))await style(k)
+     }
+    }
+    await Promise.all([...needed].filter(n=>n.endsWith('.css')).map(style))
+    const queue=[...needed].filter(n=>!css.has(n));let done=0,total=queue.length
+    function blob(n,data){links.set(n,URL.createObjectURL(new Blob([data],{type:types[n.split('.').pop()]||'application/octet-stream'})))}
+    await Promise.all(Array.from({length:8},async()=>{while(queue.length){let n=queue.shift();blob(n,await load(n));notice.textContent=label+'… '+Math.round(++done/total*100)+'%'}}))
+    function buildCSS(n){
+     if(!links.has(n))blob(n,css.get(n).replace(cssURL,(all,u)=>{const k=keyOf(u);if(css.has(k))buildCSS(k);return links.has(k)?'url("'+links.get(k)+'")':all}))
+    }
+    for(const n of css.keys())buildCSS(n)
+    html=html.replace(/((?:src|srcset|href)=["'])([^"']{1,180})(["'])/gi,(all,b,u,e)=>links.has(keyOf(u))?b+links.get(keyOf(u))+e:all)
+    path=base+path;if(location.pathname===base+'/'||location.pathname===base+'/index.html')history.pushState(null,'',path);else if(location.pathname!==path)history.replaceState(null,'',path+location.search+location.hash)
+    document.open();document.write(html);document.close()
+    if(location.hash)requestAnimationFrame(()=>document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView())
+    addEventListener('popstate',()=>{if(location.pathname!==path)location.reload()})
+   }catch(err){working=false;pick.removeAttribute('aria-busy');notice.textContent='読み込めませんでした。もう一度案を選んでください。'}
+  }
+  pick.querySelectorAll('a').forEach(a=>a.onclick=e=>{e.preventDefault();openPage(a.pathname.slice(base.length))})
+  if(location.pathname.startsWith(base+'/show/'))await openPage(location.pathname.slice(base.length))
+ }
+ function busy(v){btn.disabled=v;btn.textContent=v?'確認中…':'プレビューを見る'}
+ form.onsubmit=async e=>{
+  e.preventDefault();busy(true);msg.textContent=''
+  try{
+   await read()
+   const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(input.value.trim()),'PBKDF2',false,['deriveKey'])
+   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:bundle.slice(0,16),hash:'SHA-256',iterations:600000},material,{name:'AES-GCM',length:256},false,['decrypt'])
+   await unlock(key,remember.checked)
+  }catch(err){msg.textContent=err.name==='OperationError'?'パスワードを確認してください。':'SafariかChromeでもう一度お試しください。';busy(false)}
+ }
+ busy(true)
+ try{
+  db=await new Promise((ok,fail)=>{const r=indexedDB.open('review-3a71',1);r.onupgradeneeded=()=>r.result.createObjectStore('keys');r.onsuccess=()=>ok(r.result);r.onerror=fail;r.onblocked=fail})
+  const saved=await record('get')
+  if(saved&&saved.expires>Date.now()){
+   form.style.visibility='hidden'
+   try{await read();await unlock(saved.key,null);return}catch(err){if(err.name==='OperationError')await record('delete');form.style.visibility=''}
+  }else if(saved)await record('delete')
+ }catch{remember.parentElement.hidden=true;remember.parentElement.style.display='none'}
+ busy(false)
+})();</script></body></html>
