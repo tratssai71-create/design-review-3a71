@@ -1,6 +1,16 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>デザイン確認用</title>
-<style>*{box-sizing:border-box}body{margin:0;display:grid;place-items:center;min-height:100vh;min-height:100svh;color:#214a44;background:#fef9f2;font:16px system-ui,sans-serif}body:before{content:"";position:fixed;bottom:0;width:100%;height:15vh;background:#c8ebf8;border-radius:60% 80% 0 0/45% 60% 0 0;z-index:-1}form{width:min(84%,330px);padding-bottom:5vh}h1{font-size:23px;text-align:center;letter-spacing:.1em;margin:0 0 36px}h1:before{content:"";display:block;width:10px;height:10px;border-radius:50%;background:#ffce32;box-shadow:-22px 3px #54bde5,22px 3px #ed91a9;margin:0 auto 20px}input,button{display:block;width:100%;border-radius:12px;padding:15px;font:inherit}input{background:white;border:1px solid #8eb6b6;margin:9px 0 16px}button{border:0;background:#ffe272;font-weight:bold;color:inherit;cursor:pointer}label,p{font-size:14px}p{color:#a02a45;min-height:22px}.remember{display:flex;align-items:center;gap:8px;margin:0 0 20px;cursor:pointer}.remember input{width:18px;height:18px;margin:0;accent-color:#217b76}button:disabled{opacity:.7}#pick{width:min(88%,430px);padding:36px 0}#pick a{display:flex;align-items:center;gap:14px;background:white;border-radius:18px;padding:19px 16px;margin:15px 0;text-decoration:none;color:#214a44;box-shadow:0 4px 18px #5448200a}#pick a:after{content:'›';margin-left:auto;font-size:23px}#pick b{padding:8px 12px;border-radius:12px;background:#ffef9f;white-space:nowrap}#pick a:nth-of-type(2) b{background:#d8effa}#pick a:nth-of-type(3) b{background:#ffded7}#pick small{font-size:14px}#pick button{background:none;text-decoration:underline;font-size:13px}#pick a:hover{background:#fff9dc}</style></head>
-<body><form><h1>デザイン確認用</h1><label>パスワード<input type="password" required autocomplete="current-password" autocapitalize="off" spellcheck="false" maxlength="100"></label><label class="remember"><input type="checkbox">この端末で30日間ログインを保持</label><button>プレビューを見る</button><p role="alert"></p><small>チェックなしの場合は2時間でログアウトします。</small></form>
+<style>*{box-sizing:border-box}body{margin:0;display:grid;place-items:center;min-height:100vh;min-height:100svh;color:#214a44;background:#fef9f2;font:16px system-ui,sans-serif}body:before{content:"";position:fixed;bottom:0;width:100%;height:15vh;background:#c8ebf8;border-radius:60% 80% 0 0/45% 60% 0 0;z-index:-1}form{width:min(84%,330px);padding-bottom:5vh}h1{font-size:23px;text-align:center;letter-spacing:.1em;margin:0 0 36px}h1:before{content:"";display:block;width:10px;height:10px;border-radius:50%;background:#ffce32;box-shadow:-22px 3px #54bde5,22px 3px #ed91a9;margin:0 auto 20px}input,button{display:block;width:100%;border-radius:12px;padding:15px;font:inherit}input{background:white;border:1px solid #8eb6b6;margin:9px 0 16px}button{border:0;background:#ffe272;font-weight:bold;color:inherit;cursor:pointer}label,p{font-size:14px}p{color:#a02a45;min-height:22px}.remember{display:flex;align-items:center;gap:8px;margin:0 0 20px;cursor:pointer}.remember input{width:18px;height:18px;margin:0;accent-color:#217b76}button:disabled{opacity:.7}#pick{width:min(88%,430px);padding:36px 0}#pick a{display:flex;align-items:center;gap:14px;background:white;border-radius:18px;padding:19px 16px;margin:15px 0;text-decoration:none;color:#214a44;box-shadow:0 4px 18px #5448200a}#pick a:after{content:'›';margin-left:auto;font-size:23px}#pick b{padding:8px 12px;border-radius:12px;background:#ffef9f;white-space:nowrap}#pick a:nth-of-type(2) b{background:#d8effa}#pick a:nth-of-type(3) b{background:#ffded7}#pick small{font-size:14px}#pick button{background:none;text-decoration:underline;font-size:13px}#pick a:hover{background:#fff9dc}</style><style>
+html,body{background:#fffdf1}
+body:not(.ready)::after{content:"";width:7px;height:7px;border-radius:50%;background:#fff097;box-shadow:-17px 0 #92d0ef,17px 0 #eeaca8;animation:wait-review .6s ease .65s both}
+@keyframes wait-review{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){body:not(.ready)::after{animation:none;display:none}}
+body:not(.ready)::before,[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){
+ body.ready>*:not([hidden]),body.ready::before{animation:gate-in .34s ease both}
+ @keyframes gate-in{from{opacity:0}to{opacity:1}}
+}
+</style></head>
+<body><form hidden><h1>デザイン確認用</h1><label>パスワード<input type="password" required autocomplete="current-password" autocapitalize="off" spellcheck="false" maxlength="100"></label><label class="remember"><input type="checkbox">この端末で30日間ログインを保持</label><button>プレビューを見る</button><p role="alert"></p><small>チェックなしの場合は2時間でログアウトします。</small></form>
 <main hidden id="pick"><h1>デザインを選択</h1>
 <a href="/design-review-3a71/show/p1/index.html"><b>提案1</b><small>イラストを中心にした案</small></a>
 <a href="/design-review-3a71/show/p2/index.html"><b>提案2</b><small>写真を中心にした案</small></a>
@@ -31,7 +41,10 @@
   const files=JSON.parse(new TextDecoder().decode(plain))
   if(!files['/view/p3/index.html'])throw Error()
   if(save!==null&&db)await record('put',{key,expires:Date.now()+(save?30*86400000:7200000)}).catch(()=>{})
-  input.value='';form.hidden=true;pick.hidden=false
+  input.value='';form.hidden=true
+  const deep=location.pathname.startsWith(base+'/show/')
+  pick.hidden=deep
+  document.body.classList.toggle('ready',!deep)
   let working=false
   document.querySelector('#exit').onclick=async()=>{if(db)await record('delete');location.replace('/design-review-3a71/')}
   async function openPage(path){
@@ -72,18 +85,41 @@
     }
     await Promise.all([...needed].filter(n=>n.endsWith('.css')).map(style))
     const queue=[...needed].filter(n=>!css.has(n));let done=0,total=queue.length
-    function blob(n,data){links.set(n,URL.createObjectURL(new Blob([data],{type:types[n.split('.').pop()]||'application/octet-stream'})))}
+    function blob(n,data){if(n==='unified.js')data=decoder.decode(data).replace('@view-transition { navigation:auto; }','');links.set(n,URL.createObjectURL(new Blob([data],{type:types[n.split('.').pop()]||'application/octet-stream'})))}
     await Promise.all(Array.from({length:8},async()=>{while(queue.length){let n=queue.shift();blob(n,await load(n));notice.textContent=label+'… '+Math.round(++done/total*100)+'%'}}))
     function buildCSS(n){
      if(!links.has(n))blob(n,css.get(n).replace(cssURL,(all,u)=>{const k=keyOf(u);if(css.has(k))buildCSS(k);return links.has(k)?'url("'+links.get(k)+'")':all}))
     }
     for(const n of css.keys())buildCSS(n)
     html=html.replace(/((?:src|srcset|href)=["'])([^"']{1,180})(["'])/gi,(all,b,u,e)=>links.has(keyOf(u))?b+links.get(keyOf(u))+e:all)
+    html=html.replace('</head>',"<style>\nhtml{background-color:#fffdf1}\n@media(prefers-reduced-motion:no-preference){\n html::after{animation:none!important;opacity:0!important}\n body{animation:review-enter .42s cubic-bezier(.22,.61,.36,1) both}\n @keyframes review-enter{from{opacity:0}to{opacity:1}}\n}\n</style>"+'</head>')
+    if(!pick.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+     const fade=document.body.animate([{opacity:1},{opacity:0}],{duration:180,easing:'ease-in',fill:'forwards'})
+     await fade.finished.catch(()=>{})
+    }
     path=base+path;if(location.pathname===base+'/'||location.pathname===base+'/index.html')history.pushState(null,'',path);else if(location.pathname!==path)history.replaceState(null,'',path+location.search+location.hash)
     document.open();document.write(html);document.close()
+    let leaving=false
+    const clear=()=>{leaving=false;document.getElementById('review-curtain')?.remove()}
+    addEventListener('pageshow',clear)
+    addEventListener('click',event=>{
+     const link=event.target.closest?.('a[href]')
+     if(!link||event.defaultPrevented||event.button||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||link.hasAttribute('download')||(link.target&&link.target!=='_self'))return
+     const target=new URL(link.href,location.href)
+     if(target.origin!==location.origin||!target.pathname.startsWith(base+'/')||target.pathname===location.pathname||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+     event.preventDefault()
+     if(leaving)return
+     leaving=true
+     const veil=document.createElement('div')
+     veil.id='review-curtain';veil.setAttribute('aria-hidden','true')
+     veil.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#fffdf1;pointer-events:none'
+     document.body.append(veil)
+     veil.animate([{opacity:0},{opacity:1}],{duration:190,easing:'ease-in',fill:'both'}).finished.then(()=>location.assign(target.href),clear)
+     setTimeout(clear,6000)
+    })
     if(location.hash)requestAnimationFrame(()=>document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView())
     addEventListener('popstate',()=>{if(location.pathname!==path)location.reload()})
-   }catch(err){working=false;pick.removeAttribute('aria-busy');notice.textContent='読み込めませんでした。もう一度案を選んでください。'}
+   }catch(err){working=false;pick.hidden=false;document.body.classList.add('ready');pick.removeAttribute('aria-busy');notice.textContent='読み込めませんでした。もう一度案を選んでください。'}
   }
   pick.querySelectorAll('a').forEach(a=>a.onclick=e=>{e.preventDefault();openPage(a.pathname.slice(base.length))})
   if(location.pathname.startsWith(base+'/show/'))await openPage(location.pathname.slice(base.length))
@@ -107,5 +143,5 @@
    try{await read();await unlock(saved.key,null);return}catch(err){if(err.name==='OperationError')await record('delete');form.style.visibility=''}
   }else if(saved)await record('delete')
  }catch{remember.parentElement.hidden=true;remember.parentElement.style.display='none'}
- busy(false)
+ form.hidden=false;document.body.classList.add('ready');busy(false)
 })();</script></body></html>
