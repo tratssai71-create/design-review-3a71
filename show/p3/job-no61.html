@@ -62,10 +62,14 @@ body:not(.ready)::before,[hidden]{display:none!important}
     const decoder=new TextDecoder(),links=new Map(),types={css:'text/css',js:'text/javascript',svg:'image/svg+xml',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',ttf:'font/ttf',woff2:'font/woff2'}
     async function load(name){
      for(let i=0;i<2;i++)try{
-      const res=await timeout(fetch('/design-review-3a71/'+files[prefix+name],{cache:'force-cache'}),18000)
+      const id=files[prefix+name]
+      const packed=match[1]==='3' && !i && typeof DecompressionStream==='function' && files['gzip/'+id]
+      const res=await timeout(fetch('/design-review-3a71/'+(packed||id),{cache:'force-cache'}),18000)
       if(!res.ok)throw Error()
       const bytes=new Uint8Array(await timeout(res.arrayBuffer(),23000))
-      return await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(16,28)},key,bytes.slice(28))
+      const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(16,28)},key,bytes.slice(28))
+      if(!packed)return plain
+      return await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()
      }catch(e){if(i)throw e}
     }
     let html=decoder.decode(await load(page)).replaceAll('href="/"','href="'+base+'/"')
@@ -77,10 +81,11 @@ body:not(.ready)::before,[hidden]{display:none!important}
      html=html.replace(/<img\b[^>]*>/gi,tag=>{
       const src=tag.match(/\ssrc="([^"]+\.webp)"/i)
       const w=Number(tag.match(/\swidth="(\d+)"/i)?.[1]),h=Number(tag.match(/\sheight="(\d+)"/i)?.[1])
-      if(!src||!w||!h||tag.includes('srcset')||!Object.hasOwn(files,prefix+keyOf(src[1])))return tag
+      const dims=tag.match(/data-size="([0-9]+)x([0-9]+)"/)
+      if(!src||(!dims&&(!w||!h))||tag.includes('srcset')||!Object.hasOwn(files,prefix+keyOf(src[1])))return tag
       if(++count<=(page==='index.html'?4:2))return tag
       const id=photos.push(keyOf(src[1]))-1
-      const blank='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22'+w+'%22 height=%22'+h+'%22/%3E'
+      const blank='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22'+(w||dims[1])+'%22 height=%22'+(h||dims[2])+'%22/%3E'
       return tag.replace(src[0],' data-review-photo="'+id+'" src="'+blank+'"')
      })
     }
