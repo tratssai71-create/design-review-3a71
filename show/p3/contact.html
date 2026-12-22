@@ -140,7 +140,7 @@ body:not(.ready)::before,[hidden]{display:none!important}
      }
      const observer=new IntersectionObserver(entries=>{
       for(const {target,isIntersecting} of entries)
-       if(isIntersecting&&!target.closest('details:not([open])'))reveal(target)
+       if(isIntersecting&&(target.closest('summary')||!target.closest('details:not([open])')))reveal(target)
      },{rootMargin:'1100px 0px'})
      const watchPhotos=()=>document.querySelectorAll('img[data-review-photo]').forEach(img=>{
       if(links.has(photos[img.dataset.reviewPhoto]))reveal(img)
